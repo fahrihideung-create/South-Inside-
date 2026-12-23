@@ -1,1 +1,44 @@
 
+name: South-InsideGitHub Logs
+
+on:
+  push:
+  pull_request:
+  issues:
+  release:
+
+jobs:
+  discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord Log
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          EVENT: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          MESSAGE: ${{ github.event.head_commit.message || github.event.pull_request.title || github.event.issue.title || github.event.release.name || 'Repository activity' }}
+        run: |
+          jq -n \
+            --arg event "$EVENT" \
+            --arg actor "$ACTOR" \
+            --arg repo "$REPO" \
+            --arg sha "${SHA:0:7}" \
+            --arg message "$MESSAGE" \
+            '{
+              embeds: [{
+                title: "MAVE ROLEPLAY | GITHUB LOGS",
+                description: ("**Event:** " + $event + "\n**Activity:** " + $message),
+                color: 5793266,
+                fields: [
+                  {name: "Developer", value: $actor, inline: true},
+                  {name: "Repository", value: $repo, inline: true},
+                  {name: "Commit", value: $sha, inline: true}
+                ],
+                footer: {text: "Mave Roleplay Development"}
+              }]
+            }' > payload.json
+
+          curl -sS -H "Content-Type: application/json" \
+            -d @payload.json "$WEBHOOK"
