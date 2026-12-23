@@ -6,7 +6,11 @@ on:
   pull_request:
   issues:
   release:
-
+  fork:
+  watch:
+  create:
+  delete:
+  
 jobs:
   discord:
     runs-on: ubuntu-latest
